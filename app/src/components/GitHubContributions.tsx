@@ -13,6 +13,8 @@ export default function GitHubContributions() {
   const [days, setDays] = useState<Day[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+
 
   useEffect(() => {
     async function loadContributions() {
@@ -31,6 +33,8 @@ export default function GitHubContributions() {
         setTotal(data.total?.lastYear ?? 0);
       } catch {
         setError(true);
+      } finally {
+        setLoading(false); 
       }
     }
 
@@ -75,12 +79,7 @@ export default function GitHubContributions() {
 
  <div className="rounded-xl border border-[#30363d] bg-[#161b22] p-4 sm:p-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#e6edf3]">
-              <span className="font-semibold">
-                {total.toLocaleString()}
-              </span>{" "}
-              contributions in the last year
-            </p>
+          
 
             <a
               href="https://github.com/Hammad-000"
