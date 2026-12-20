@@ -54,6 +54,22 @@ function createVideoControls(video: HTMLVideoElement | null) {
   };
 }
 
+function buildProjectsJsonLd(projects: Project[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: projects.map((p, i) => ({
+      "@type": "CreativeWork",
+      position: i + 1,
+      name: p.title,
+      description: p.description,
+      url: p.liveUrl,
+      ...(p.githubUrl ? { codeRepository: p.githubUrl } : {}),
+      ...(p.tech?.length ? { keywords: p.tech.join(", ") } : {}),
+    })),
+  };
+}
+
 function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLHeadingElement>(null);
@@ -118,7 +134,7 @@ function Projects() {
         const onMouseMove = (e: MouseEvent) => {
           if (!rotX || !rotY) return;
           const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5; 
+          const px = (e.clientX - r.left) / r.width - 0.5;
           const py = (e.clientY - r.top) / r.height - 0.5;
           rotX(py * -8);
           rotY(px * 8);
@@ -159,8 +175,8 @@ function Projects() {
         const controls = createVideoControls(videoRefs.current[index]);
         return ScrollTrigger.create({
           trigger: card,
-          start: "center 70%", 
-          end: "center 30%", 
+          start: "center 70%",
+          end: "center 30%",
           onToggle: (self) => (self.isActive ? controls.start() : controls.stop()),
         });
       });
@@ -178,6 +194,13 @@ function Projects() {
       aria-labelledby="projects-heading"
       className="relative overflow-hidden bg-gray-50 text-gray-900 dark:bg-[#08080a] dark:text-white"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildProjectsJsonLd(projectsData)),
+        }}
+      />
+
       <div className="pointer-events-none absolute inset-0 opacity-40" aria-hidden="true">
         <div className="absolute left-1/4 top-0 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px] md:h-96 md:w-96 md:blur-[128px]" />
         <div className="absolute bottom-0 right-1/4 h-64 w-64 rounded-full bg-purple-500/10 blur-[80px] md:h-96 md:w-96 md:blur-[128px]" />
@@ -229,6 +252,8 @@ function Projects() {
                   src={project.image}
                   alt={`${project.title} preview`}
                   fill
+                  priority={idx === 0}
+                  loading={idx === 0 ? undefined : "lazy"}
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover"
                 />
